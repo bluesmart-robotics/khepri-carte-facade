@@ -1,3 +1,7 @@
+<!-- boardrepo-badge:v1 -->
+[![View on BoardRepo](https://boardrepo.com/badge/github.svg?v=2)](https://boardrepo.com/b/453d9898-6d58-4d57-b626-89158483ce26?ref=github-readme)
+<!-- /boardrepo-badge:v1 -->
+
 # Carte façade KHEPRI — smart knob + écran 1,64" sur un seul PCB octogonal
 
 Carte posée derrière la façade de l'instrument de vol (BSR Flight Power Module). Elle réunit sur un
