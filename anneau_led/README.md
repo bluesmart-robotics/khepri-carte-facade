@@ -1,8 +1,11 @@
 # Guide de lumière en L autour du bouton (r18, r18b)
 
-> **Étude r20 (9 déc.)** : remplacer ce guide en L par un anneau LED de 16 SK6812 autour du rotor, au-dessus de la face, qui éclaire
-> à travers une bande transparente fixe posée sous le bouton (le bouton remonte de 2,1 mm) ; cercle complet possible. Voir
-> [`ETUDE_carte_led_dediee.md`](ETUDE_carte_led_dediee.md). Pas encore décidé ; ce qui suit reste l'état de l'assemblage.
+> **r20 (9 déc.)** : ce guide en L est **remplacé dans l'assemblage SolidWorks** par un anneau de 16 SK6812 autour du rotor, au-dessus de la
+> face, qui éclaire à travers une bande transparente fixe posée sous le bouton (le bouton remonte de 2,1 mm). `Anneau_LED_C` n'est plus
+> dans l'assemblage ; les cartes KiCad ne sont pas encore modifiées (pas encore décidé). Voir
+> [`ETUDE_carte_led_dediee.md`](ETUDE_carte_led_dediee.md). Nouvelles pièces (STEP dans `step/`) : `Carte_LED_anneau.step` (FR4 r 17,4 à 21,4,
+> 16 LED, 16 condensateurs, 33 corps) et `Bande_LED.step` (PMMA r 21,6 à 27,5, z 12,2 à 14,2, pied de collage). Le STEP du capot repris est
+> `../usb_c/step/Capot_Facade_Octo.step` (gorge, trou de fils, fente r18 rebouchée). Ce qui suit décrit l'état de r18, gardé pour l'historique.
 
 Les 8 LED SK6812 latérales de la carte façade (cercle de rayon 15 à 18 mm autour de l'axe du bouton, z 0 à 2, comme le
 SmartKnob View d'origine) éclairent une pièce translucide, `Anneau_LED_C`, qui affleure la façade autour de la bague.
@@ -34,5 +37,4 @@ Interférences : aucune avec l'anneau (598 paires dans l'assemblage, les mêmes 
 [`V5s_anneau_led_C_seul.png`](../doc/mecanique_V5/V5s_anneau_led_C_seul.png) (anneau, carte et MountBase seuls).
 
 À faire : maintien de l'anneau (collage dans le logement, ou ergots), essai d'impression pour l'homogénéité de la
-lumière entre deux LED ; usage proposé : bleu en mode SOL, vert quand la propulsion délivre sa puissance, luminosité
-réglée par le VEML7700. Scripts : `outils/anneau_led_r18.py` (macros), `outils/sw_r18.py` (pose, interférences, vues).
+lumière entre deux LED ; usage retenu (10 déc.) : alarmes (balayages rouges sur 360°) et voyant moteur, une seule LED en haut (LED 8, verte en marche, rouge à la puissance maximale), rien d'autre ; luminosité réglée par le VEML7700. Scripts : `outils/anneau_led_r18.py` (macros), `outils/sw_r18.py` (pose, interférences, vues).

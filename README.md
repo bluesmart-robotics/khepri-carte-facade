@@ -1,21 +1,37 @@
+# Carte façade KHEPRI — smart knob + écran 1,64" sur un seul PCB octogonal
+
 <!-- boardrepo-badge:v1 -->
 [![View on BoardRepo](https://boardrepo.com/badge/github.svg?v=2)](https://boardrepo.com/b/453d9898-6d58-4d57-b626-89158483ce26?ref=github-readme)
 <!-- /boardrepo-badge:v1 -->
 
-# Carte façade KHEPRI — smart knob + écran 1,64" sur un seul PCB octogonal
+> **Révision r26 (25 décembre 2026).** Copie du dossier [`carte_facade`](https://github.com/bluesmart-robotics/khepri/tree/main/hardware/BSR%20flight%20power%20module/carte_facade) du dépôt principal [khepri](https://github.com/bluesmart-robotics/khepri), version `be0b41d`, qui fait foi. Gerbers, nomenclature et placement : [`fabrication/`](fabrication/). Prototype jamais fabriqué : à faire relire par une personne qualifiée avant de commander.
+
+> ## État r21 (24 décembre 2026) — prévaut sur la suite
+>
+> **Fichiers à fabriquer : [`../fabrication/`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/fabrication/README.md).** Le texte plus bas est l'historique des révisions ; s'il contredit cet encadré, c'est cet encadré qui est juste.
+>
+> - Carte **entièrement routée** : 0 erreur de règles, 0 liaison manquante, schéma et circuit identiques.
+> - **VEML7700 (`U106`) déplacé** en (138,87 ; 66,6). L'ancien emplacement était caché derrière le tableau de bord. Un jonc PMMA Ø 3 dans le capot lui amène la lumière, au-dessus du bouton.
+> - **Antenne 2,4 GHz déplacée devant la carte**, collée sur une nervure du capot ; son câble passe par le trou `H109` (Ø 3,5, en (146 ; 80)). Derrière la carte, le boîtier en aluminium l'aurait blindée.
+> - Prise USB-C `J105` : empreinte définitive GCT USB4725-03-C-KIT, en (145,67 ; 133,4). Faisceau de charge `J106` en 4 fils AWG 20 avec fiche Nano-Fit volante (W04a, W04b).
+> - `SW103` : borne 1 = `SW_PROP_MARCHE`, borne 3 = `SW_PROP_COUPE`.
+> - Liaisons série, vues du STM32 : `CTRL_TX1` = PA3 (réception), `CTRL_RX1` = PA2 (émission) ; `S175_TX` = PB7 (réception), `S175_RX` = PB6 (émission). Les noms des signaux sont ceux de l'autre carte.
+> - Vis du tableau de bord : **M4 × 8**. Aucun cuivre sous les 3 vis du moteur ; leurs trous (`H105` à `H107`) passent de Ø 1,7 à **Ø 1,9 mm** pour que les 3 vis M1,6 tombent en face sans reprise.
+> - Capot, plaque de fond, tôles et fond arrière : ne plus utiliser les anciens exports de `doc/`, prendre ceux de `../fabrication/`.
 
 Carte posée derrière la façade de l'instrument de vol (BSR Flight Power Module). Elle réunit sur un
 seul circuit :
 
 - le **smart knob** (dérivé du SmartKnob de scottbez1) : moteur BLDC piloté en FOC par un
   **STM32G431**, étage de puissance **TMC6300**, capteur d'angle magnétique **MT6701**, jauges de
-  contrainte lues par un **HX711** (appui sur le bouton), anneau de **8 LED SK6812** latérales et
+  contrainte lues par un **HX711** (appui sur le bouton), liaison vers l'anneau de **16 LED SK6812**
+  latérales (carte dédiée depuis la r20, [`../carte_led_anneau`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/carte_led_anneau/README.md)) et
   capteur de lumière **VEML7700** ;
 - l'**écran AMOLED 1,64"** (repris du dépôt `bluesmart-robotics/ecran-1-64-inch`) : ESP32-S3-MINI-1U,
   nappe de la dalle et du tactile, abaisseur 3,3 V, programmation par Tag-Connect.
 
 L'écran rond 1,75" n'est **pas** sur cette carte : il vit sous le bouton, sur sa propre carte
-([`../ecran_rond_1.75/`](../ecran_rond_1.75/)), et se branche ici par J102.
+([`../ecran_rond_1.75/`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/ecran_rond_1.75)), et se branche ici par J102.
 
 État : **v0.1 — schéma complet (ERC : 0 erreur, 0 avertissement), PCB 4 couches placé et routé à
 environ 95 %. Il reste 16 liaisons à finir à la main** (liste au § « Ce qui reste à faire »).
@@ -33,13 +49,13 @@ composants placés, **à router**.
 | `commandes.kicad_sch` | (r16, report au schéma des pièces posées en r14 ; r19 : SW101 + SW102 → un 7211 à trois positions) inverseurs SW101, SW103, J107 |
 | `stm32.kicad_sch` | STM32G431CBU6, découplage, VDDA filtré, LED d'état, SWD (J103) |
 | `haptique.kicad_sch` | TMC6300 + connecteur moteur, MT6701, HX711 + 4 jauges en pont, alimentation analogique |
-| `leds.kicad_sch` | 8 × SK6812-SIDE-A, adaptateur de niveau SN74LV1T34, VEML7700 |
+| `leds.kicad_sch` | (r20) pastilles J108 vers la carte anneau LED, adaptateur de niveau SN74LV1T34 (U105, C149), VEML7700 ; les 8 LED D110 à D117 et leurs condensateurs C150 à C157 ont été retirés |
 | `abaisseur.kicad_sch`, `module.kicad_sch`, `ecran.kicad_sch`, `programmation.kicad_sch` | Feuilles reprises telles quelles de la carte 1,64" (TLV62569, ESP32-S3-MINI-1U, nappe dalle/tactile, TC2030) |
-| `carte_facade.kicad_pcb` | PCB octogonal 80 mm / 95 mm, 4 couches, 133 empreintes (r16) |
+| `carte_facade.kicad_pcb` | PCB octogonal 80 mm / 95 mm, 4 couches, 117 empreintes (r20) |
 | `lib/` | Symboles, empreintes et modèles 3D propres (`facade` : SmartKnob ; `edolly` : carte 1,64") |
 | `netlist.xml`, `erc.rpt` | Netlist exportée par KiCad et rapport ERC |
 | `doc/` | Rendus 3D des deux faces, cuivre routé, plan de placement, STEP de la carte, vues de la maquette V4 |
-| `outils/` | Scripts Python (pcbnew) qui ont placé et routé la carte, rapport DRC (`drc.json`) |
+| `outils/` | Scripts Python (pcbnew) qui ont placé et routé la carte, rapport DRC (`drc.json`) ; r20 : `anneau_r20_sch.py`, `anneau_r20_pcb.py`, `anneau_r20_plan.json`, rapport `drc_facade_r20.json` |
 
 ## Géométrie et mécanique
 
@@ -49,7 +65,8 @@ composants placés, **à router**.
   du rond de 80 mm de l'instrument : dans KiCad, la carte va de 110 à 190 en x et de 60 à 140 en y,
   centre (150 ; 100).
 - **Axe du bouton** : décalé vers la gauche, en **(132,67 ; 100)**. Le MT6701 est dans l'axe, face
-  avant ; les 8 LED et leurs condensateurs reprennent exactement le cercle du SmartKnob d'origine.
+  avant. Jusqu'en r19, les 8 LED et leurs condensateurs reprenaient le cercle du SmartKnob d'origine ; depuis la r20,
+  l'anneau (16 LED) est une carte dédiée dans la gorge du capot, de même centre (r 17,4 à 21,4 mm).
 - **Écran 1,64"** : décalé vers la droite. Son connecteur de nappe **J9** (Panasonic AXE530127,
   30 points au pas de 0,4 mm) est en **(171,35 ; 97,73)**, face avant, sous la dalle.
   La queue de la nappe de la dalle s'y branche directement, en Z (§ « Nappe de la dalle 1,64" ») : **position
@@ -58,8 +75,9 @@ composants placés, **à router**.
   serrent plaque de fond, PCB et capot. Trois trous M1,6 pour le moteur autour de l'axe, comme sur le
   SmartKnob. Avec le passage à l'octogone, H103 et H104 ont quitté les coins, et le VEML7700 (U106,
   avec C158) et le Tag-Connect J103 ont été rentrés dans le contour.
-- **Face avant (F)** : seulement ce qui doit voir la façade ou le bouton : MT6701, LED, VEML7700, J9,
-  J102. Aucun composant face avant dans un rayon de 24 mm autour de l'axe, hors capteur et LED.
+- **Face avant (F)** : seulement ce qui doit voir la façade ou le bouton : MT6701, pastilles J108 (fils de
+  l'anneau), VEML7700, J9, J102. Aucun composant face avant dans un rayon de 24 mm autour de l'axe, hors capteur et
+  pastilles J108.
 - **Face arrière (B)** : tout le reste (STM32, TMC6300, HX711, ESP32, alimentation, connecteurs).
 
 ### Intégration mécanique (SolidWorks, version V4)
@@ -92,7 +110,7 @@ le PC « Gen 4 », copie de la V3 « tableau de bord ») :
   Les tôles diffèrent seulement par ces 3 derniers trous : à y −8,75, ils ne se correspondent pas par
   la rotation. Il y a donc deux pièces, `Tole_Demi_Octo_Haut` et `Tole_Demi_Octo_Bas`, avec chacune son
   développé (flan de 145,7 × 219 mm, plié à 45°, rayon intérieur 1 mm), en DXF et STEP dans
-  [`doc/toles/`](doc/toles/). Les coins de la carte, du capot et de la plaque sont arrondis à 1 mm pour
+  [`doc/archives/toles/`](doc/archives/toles/) (anciennes, voir `../fabrication/`). Les coins de la carte, du capot et de la plaque sont arrondis à 1 mm pour
   suivre les pliages ;
 - **dissipateur** : profilé 80 × 38,5 mm (semelle 11 mm, ailettes 1,4 mm) acheté en barre de 200 mm,
   ailettes vers le bas, de z −20 à −177 mm (20 mm laissés derrière la plaque de fond pour le faisceau).
@@ -132,9 +150,9 @@ le PC « Gen 4 », copie de la V3 « tableau de bord ») :
   jusqu'à r 38). Le ventilateur s'y **clipse** par 4 crochets souples venus de matière (bras 1,6 × 8 mm,
   26 mm de long) logés dans le jour entre ses coins recoupés et les tôles. Leurs becs (0,7 mm)
   accrochent la cuvette de 0,6 mm de sa bride d'entrée. Le fond et le ventilateur forment un
-  sous-ensemble qu'on glisse dans les tôles. STEP : [`doc/fond/`](doc/fond/). Script d'assemblage :
+  sous-ensemble qu'on glisse dans les tôles. STEP : [`doc/archives/fond/`](doc/archives/fond/) (ancien, voir `../fabrication/`). Script d'assemblage :
   [`outils/v4_fond.py`](outils/v4_fond.py) ;
-- **pile BSR** (STEP de [`../../models 3d/`](../../models%203d/), script
+- **pile BSR** (STEP de [`../../models 3d/`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/models%203d), script
   [`outils/pile_place.py`](outils/pile_place.py)) : la BSR Drive est posée côté MOSFET sur les 10
   bossages ; ses trous M3 tombent exactement sur eux. La carte de contrôle est au-dessus (XT60 J9/J17 et
   trous M3 communs), et la PMP au-dessus encore. La hauteur de l'XT60 2+4 accouplée est **estimée** à
@@ -283,8 +301,8 @@ Face arrière en (145,25 ; 134,5), broche 1 en x 153,375 (0,25 mm à droite de l
 |---|---|---|
 | 1, 2, 3 | VCC | 5 V IHM |
 | 4, 11, 12 | GND | |
-| 5 | CTRL_TX1 | STM32 USART2 TX (PA2) |
-| 6 | CTRL_RX1 | STM32 USART2 RX (PA3), aussi UART du bootloader |
+| 5 | CTRL_TX1 | émission de la carte de contrôle (IO18) → STM32 USART2 RX (PA3) |
+| 6 | CTRL_RX1 | STM32 USART2 TX (PA2) → réception de la carte de contrôle (IO34), aussi UART du bootloader |
 | 7 | RXD | UART0 de l'ESP32, en direct depuis la carte de contrôle |
 | 8 | TXD | UART0 de l'ESP32 |
 | 9 | STM_NRST | Reset du STM32 piloté par la carte de contrôle |
@@ -334,7 +352,7 @@ bas, SOL au milieu, VOL en haut**. Empreinte `facade:CK_7211_K12_AV2_Vertical` (
 | Réf. | Fonction | KiCad | Assemblage | Bornes |
 |---|---|---|---|---|
 | SW101 | ARRÊT / SOL / VOL (7211) | (162,95 ; 130,4) | (30,28 ; −30,4) | 1 —, 2 SW_COM, 3 SW_MARCHE ; 4 SW_SOL, 5 SW_COM, 6 SW_VOL |
-| SW103 | COUPURE PROPULSION, **capot rouge** (7101) | (162,3 ; 68), **180° depuis r17** | (29,63 ; 32) | 1 SW_PROP_COUPE, 2 SW_COM, 3 SW_PROP_MARCHE |
+| SW103 | COUPURE PROPULSION, **capot rouge** (7101) | (162,3 ; 68), **180° depuis r17** | (29,63 ; 32) | 1 SW_PROP_MARCHE, 2 SW_COM, 3 SW_PROP_COUPE |
 
 Pôle 1 : MARCHE au milieu et en haut (l'instrument est alimenté en SOL et en VOL), ARRÊT en bas. Pôle 2 : VOL en haut,
 SOL au milieu (et en bas, instrument éteint). Les nets sont ceux d'avant (SW_MARCHE, SW_VOL, SW_SOL) : J107, la carte de
@@ -395,30 +413,103 @@ carte de contrôle :
   - Scripts `outils/inverseur_3pos_r19.py` (empreinte, symbole, schéma), `outils/inverseur_3pos_r19_pcb.py`,
     `outils/inverseur_3pos_r19b_pcb.py`, `outils/inverseur_3pos_r19_meca.py` (SolidWorks) ; vues
     `doc/mecanique_V5/V5t_inverseur_3_positions_*.png`.
-- **Capot rouge** de SW103 (encombrement `Capot_Rouge_SW103`, SolidWorks) : embase serrée sur le canon par l'écrou avant,
-  charnière en haut ; il ne se ferme que levier en bas (MARCHE) et y ramène le levier en se fermant. Son coin haut droit
-  dépasse le disque de 79,6 d'environ 3 mm : il se monte (écrou avant) une fois l'instrument dans le tableau.
+- **Réponse de D. Colin du 9 déc. 2026** (aux questions d'Antoine sur le 3 positions, les voyants et la recharge) :
+  - **Un seul interrupteur par fonction** : deux interrupteurs pour une même fonction compliquent l'explication de la logique et
+    l'accès (agir sur l'un sans toucher l'autre) : va dans le sens du 7211 à trois positions de la r19 (conservé).
+  - **Pas de vol de nuit** : à écrire dans le manuel de vol (ou le manuel du kit) ; pas de rétroéclairage du marquage (déjà admis
+    ci-dessus). Écrit nulle part pour l'instant : à ajouter au manuel.
+  - **Mode SOL = MAINT (maintenance), en bleu** (ambre possible, mais alors avec le libellé « MAINT ») : libellé du marquage changé
+    en « MAINT » (`hardware/models 3d/instrument/r16/marquage/`) ; le logiciel de l'écran dit déjà MAINT, fond bleu (l'anneau, lui, n'est plus bleu depuis le 10 déc. : voir ci-dessous).
+  - **Couleurs** : ambre = mise en garde (anomalie, vigilance, action à court terme) ; rouge = danger immédiat avec action
+    immédiate et procédure du manuel de vol. Il refuse le rouge pour « régime limite atteint » (le rouge serait un dépassement de
+    la limite, avec procédure). Concerne le voyant de puissance maximale (`KP_MOT_MAX`) : **décision d'Antoine (9 déc.) : on
+    reste en rouge pour l'instant** (annexe I de la CS-22 § 3) et la question est posée à D. Colin (procédure au manuel de vol, ou
+    puissance plafonnée pour que le voyant ne soit plus exigé). **Décision d'Antoine (10 déc.) : l'anneau ne sert plus qu'aux alarmes
+    (incendie, vibration, sur 360°) et au voyant moteur, qui remplace la LED moteur : une seule LED, en haut de l'anneau (LED 8, à droite
+    de la verticale), verte dès que le moteur tourne (1 % de la pleine puissance) et rouge à 100 % ; plus de LED moteur dédiée, plus de
+    bleu en MAINT ni d'ambre de mise en garde sur l'anneau.** (Une première version, plus tôt le même jour, mettait deux LED, une
+    verte « puissance des performances annoncées » et une rouge ; la lecture stricte de l'annexe I de la CS-22 les demande : écart
+    assumé, voir `IHM/code/docs/INTERFACE_facade_materiel_logiciel.md`.)
+  - **Procédure incendie / thermique** (décision d'Antoine, 10 déc., 11 h 17) : les écrans ne renvoient plus au manuel de vol et
+    n'écrivent plus comment couper le son. Le maître déroule une procédure automatique : la **température incriminée en rouge**, la
+    puissance **ramenée à 0** toute seule (bouton verrouillé), puis « BATTERIE DÉCONNECTÉE », « SOLAIRE DÉCONNECTÉ », « LAND » ;
+    sous un seuil de refroidissement, **ambre** et « COOLING » ; si la température continue à monter, « THERMAL RUNAWAY ».
+    Trame `0x683`, machine à états `kh_thermal.c`. **Les seuils sont provisoires** (batterie 65 °C, moteurs 120 °C, contrôleurs
+    100 °C ; refroidissement −10 °C ; emballement +5 °C batterie / +20 °C moteurs et contrôleurs, ou 100 / 180 / 150 °C) :
+    à fixer avec le BMS et le dossier de qualification. **Matériel à prévoir** : températures batterie / moteurs / contrôleurs
+    jusqu'au maître, retours de position des contacteurs de batterie et de solaire.
+  - **Incendie** : diode rouge séparée en partie haute de l'instrument, alarme sonore si les conséquences sont très graves,
+    coupée par un appui sur la diode (qui continue) ; soit tout s'éteint à l'incendie maîtrisé, soit (panachage) son plus diode
+    fixe, puis diode qui clignote sans son pour rappeler que le système a brûlé. **Aucun de ces organes n'existe sur les cartes ni
+    dans le capot** (détecteur, diode poussoir, buzzer) : **reportés (décision d'Antoine, 9 déc.)** ; l'état de la machine est codé côté logiciel (`kh_fire`, profils
+    PLAIN et LATCH, le panachage est LATCH).
+  - **Recharge** : en vol, pas de problème ; **charge au sol** à prévoir comme un véhicule électrique (batterie pleine au départ) ;
+    la charge ne doit interférer avec la décharge ni physiquement ni logiquement ; câblage à protéger des vibrations ;
+    **coupure physique de l'alimentation, hors logiciel** (c'est le point de la coupure propulsion ci-dessus : aujourd'hui par
+    trame CAN) ; en parler à l'EASA pour compléter la CS. **Décision d'Antoine (9 déc.) : on garde la trame CAN, un contacteur physique
+    existera de toute façon ailleurs dans le circuit de puissance.** Aucune modification de carte faite pour l'instant.
+- **Capot rouge** de SW103 (**r21 : vraie pièce articulée**, l'ancien `Capot_Rouge_SW103` n'était qu'un volume plein) :
+  `Capot_Rouge_Embase`, serrée sur le canon par l'écrou avant, avec un ergot dans le trou de détrompage du capot de façade ;
+  `Capot_Rouge_Couvercle`, qui tourne sur un axe d'acier de Ø 1,5 × 11 mm. Charnière **à droite** : en bas, le couvercle
+  ouvert buterait sur la bague du bouton. Il s'ouvre de 0 à 95° et ne se ferme que levier en haut (MARCHE). Fichiers dans
+  [`../fabrication/impression_3d/`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/fabrication/impression_3d/LISEZMOI.md), pose dans la
+  [notice de montage](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/fabrication/montage/NOTICE_DE_MONTAGE.md).
 - (r14) Le bout du levier de SW102 en bas dépassait le disque d'environ 2 mm en projection ; le 7211 de r19, centré
   en x 30,28, est plus à l'intérieur du disque.
 - Pour faire la place : vis de tôle du dessus déplacée de x 33 à x 38 (capot, tôle du haut), **J101 décalé de 5 mm vers
   la gauche** (145 ; 134,5), **U102 (TMC6300) et ses 7 condensateurs** (C101, C102, C128 à C132) déplacés sous l'écran
   1,64" autour de (173,2 ; 108) : placement grossier, à reprendre au routage.
 
+### J108 — vers la carte anneau LED (r20, 9 déc. 2026)
+
+Trois pastilles CMS de 0,7 × 1,4 mm au pas de 1,0 mm (empreinte `facade:Pastilles_Fils_Anneau_3`), face avant, en **(139,788 ; 82,816)**
+(à 67,5° de l'axe du bouton, r 18,6 mm, tournées de 157,5°) : elles sont sous le trou de Ø 2 mm du capot et en face du trou de la carte
+anneau ; trois fils AWG30 d'environ 2 cm vont de J108 aux pastilles de [`carte_led_anneau`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/carte_led_anneau/README.md) (J1).
+
+| Broche | Net | Rôle |
+|---|---|---|
+| 1 | VCC | 5 V IHM, tronc de 0,3 mm conservé depuis J102.3 |
+| 2 | LED_D0 | sortie de l'adaptateur de niveau U105 (SN74LV1T34, 5 V) ; 0,2 mm, deux vias (face F → B → F) |
+| 3 | GND | via 0,45 / 0,2 et courte piste vers le plan de masse |
+
+**Ce qui a changé par rapport à la r19 :**
+
+- retirés : les 8 LED D110 à D117 et les 8 condensateurs C150 à C157 (face F, r 17,35 et 18 mm) ainsi que 217 segments de piste et un via de
+  masse ; conservés : U105 et C149 (adaptateur de niveau, face B), U106 et C158 (VEML7700) ;
+- le tronc 5 V de 0,3 mm qui faisait le tour des LED est réduit à l'arbre le plus court qui dessert J102.3, U105.5 et C149 (via 1 en
+  (117,12 ; 105,059)), R121 (via 2 en (146,335 ; 96,824)), la sortie vers le bas (via 3 / 4 en (151,217 ; 127,124)) et J108.1 ;
+- `LED_D0` rejoint J108.2 depuis le via de U105 (115,942 ; 103,3) par le haut de la carte ;
+- schéma : la feuille 4 s'appelle « Liaison anneau LED (carte dédiée, 16 LED) et capteur de lumière VEML7700 » ;
+  J108 y est un connecteur 1×3 (VCC, LED_D0, GND) ; ERC 0 erreur, 0 avertissement.
+
+**Vérifications (KiCad 9.0.6, `kicad-cli pcb drc --schematic-parity --all-track-errors --severity-all`, règles de la carte)** : la carte
+avait déjà des violations avant la r20 (120 violations, 114 non connectés, 38 écarts de parité, voir « Ce qui reste à faire ») ;
+après : **95 violations, 112 non connectés, 21 écarts de parité**, et **aucune violation nouvelle** (comparaison une à une avec l'état
+précédent ; non connectés identiques par net sauf GND, 6 → 4). Les écarts de parité restants (2 `footprint_symbol_mismatch`, 19 `net_conflict`)
+existaient avant. Isolement mesuré du nouveau cuivre : au moins 0,17 mm (règle 0,125). Rapport : `outils/drc_facade_r20.json`.
+
+**Scripts (ne pas relancer sur la carte une fois des retouches faites à la main)** : `outils/anneau_r20_sch.py` (schéma : retire les LED et
+leurs condensateurs, ajoute J108), `outils/anneau_r20_pcb.py` avec `outils/anneau_r20_plan.json` (carte : retire les pistes et le via, ajoute J108, les pistes et
+les vias ; le plan liste chaque élément avec ses coordonnées). Avant la r20 : `carte_facade_avant_r20.kicad_pcb` sur le PC d'Antoine (copie de sauvegarde).
+
+**Pour le firmware** : l'anneau est chaîné dans le sens trigonométrique vu du pilote, alors que la numérotation du firmware et de la maquette 3D est
+horaire : la LED `i` du firmware est le pixel `j = 15 − i` de la chaîne (voir le README de l'anneau).
+
 ### J102 — vers l'écran rond 1,75" (JST PH 6 points depuis r16)
 
 Face avant en (146 ; 66,5) : les broches 3 à 6 tombent exactement sur les anciennes broches 1 à 4 du PH 4 (routage
 conservé), les broches 1 et 2 (USB) sont les deux nouvelles, à gauche. Côté écran rond, J2 reste un PH 4 (face F pleine
-autour) et la paire USB arrive sur deux pastilles TP5 / TP6 à côté ([`../ecran_rond_1.75/README.md`](../ecran_rond_1.75/README.md)).
+autour) et la paire USB arrive sur deux pastilles TP5 / TP6 à côté ([`../ecran_rond_1.75/README.md`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/ecran_rond_1.75/README.md)).
 Faisceau :
 
 | J102 (façade) | Signal | Carte ronde |
 |---|---|---|
-| 1 | S175_USB_DN (D−, port 2 du hub U203) | TP6 (USB_N), torsadé avec le fil 2 |
-| 2 | S175_USB_DP (D+) | TP5 (USB_P) |
-| 3 | VCC (5 V) | J2.1 (+5V_IN) |
-| 4 | GND | J2.2 |
-| 5 | S175_TX (STM32 USART1 TX, PB6) | J2.4 (IHM_RX, GPIO18) |
-| 6 | S175_RX (STM32 USART1 RX, PB7) | J2.3 (IHM_TX, GPIO17) |
+| 1 | S175_USB_DN (D−, port 2 du hub U203) | J2.1 (USB_N), torsadé avec le fil 2 |
+| 2 | S175_USB_DP (D+) | J2.2 (USB_P) |
+| 3 | VCC (5 V) | J2.3 (+5V_IN) |
+| 4 | GND | J2.4 |
+| 5 | S175_TX (STM32 USART1 RX, PB7) | J2.5 (IHM_TX, GPIO17) |
+| 6 | S175_RX (STM32 USART1 TX, PB6) | J2.6 (IHM_RX, GPIO18) |
 
 Le STM32 sert de **relais** : la carte de contrôle lui parle en USART2, il renvoie vers l'écran
 1,75" (USART1) et vers l'ESP32 de l'écran 1,64" (USART3).
@@ -521,13 +612,13 @@ USB à router ; parité schéma / PCB : 21 écarts, dont 17 pastilles de l'empre
   J14 de la carte de contrôle) sont en parallèle des ports du hub (J14 seulement si JP2 à JP4 sont basculés en 2-3).
 - **Un PC branché en façade est aussi une source PD** : il peut alimenter ou charger l'instrument par la PMP ; si ce
   n'est pas voulu, le firmware de la carte de contrôle coupe la charge (PMP_CHG_EN, IO12 ; côté PMP, CHG_EN reste à
-  raccorder, voir [`../carte_pmp/README.md`](../carte_pmp/README.md)).
+  raccorder, voir [`../carte_pmp/README.md`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/carte_pmp/README.md)).
 - Les ports libres (3 et 4 du hub de la carte de contrôle) peuvent servir plus tard (par exemple GPS ou carte SD) sans
   toucher à la façade.
 
 **Mécanique r16 (maquette SolidWorks à jour, contrôle d'interférences fait)** — chaîne
-[`../bsr_drive_instrument/outils/r16_tout.ps1`](../bsr_drive_instrument/outils/r16_tout.ps1) : STEP KiCad des cartes façade,
-contrôle et Drive, [`../bsr_drive_instrument/outils/sw_usb_r16.py`](../bsr_drive_instrument/outils/sw_usb_r16.py), macros
+[`../bsr_drive_instrument/outils/r16_tout.ps1`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/bsr_drive_instrument/outils/r16_tout.ps1) : STEP KiCad des cartes façade,
+contrôle et Drive, [`../bsr_drive_instrument/outils/sw_usb_r16.py`](https://github.com/bluesmart-robotics/khepri/blob/main/hardware/BSR%20flight%20power%20module/bsr_drive_instrument/outils/sw_usb_r16.py), macros
 [`outils/usb_r16_meca.py`](outils/usb_r16_meca.py) :
 - **J101 GH 14** : le corps (20,75 mm) dépasse à gauche jusqu'en x 2,21 de l'assemblage : ouverture de la plaque de
   fond prolongée à gauche jusqu'en x 1,75, seulement pour y ≤ −31,4 pour rester hors du plot d'appui de H102
@@ -550,8 +641,8 @@ contrôle et Drive, [`../bsr_drive_instrument/outils/sw_usb_r16.py`](../bsr_driv
 
 | Broches | Fonction |
 |---|---|
-| PA2 / PA3 | USART2 vers la carte de contrôle (CTRL_TX1 / CTRL_RX1) |
-| PB6 / PB7 | USART1 vers l'écran 1,75" (S175_TX / S175_RX) |
+| PA2 / PA3 | USART2 vers la carte de contrôle : PA2 émet sur CTRL_RX1, PA3 reçoit CTRL_TX1 |
+| PB6 / PB7 | USART1 vers l'écran 1,75" : PB6 émet sur S175_RX, PB7 reçoit S175_TX |
 | PB10 / PB11 | USART3 vers l'ESP32-S3 (IO2 / IO1) |
 | PA4 / PA5 / PA6 | MT6701 en SSI (CSN / CLK / DO) |
 | PA8 / PA9 / PA10 | TIM1 CH1 à CH3 → TMC6300 UH / VH / WH |
@@ -569,7 +660,7 @@ contrôle et Drive, [`../bsr_drive_instrument/outils/sw_usb_r16.py`](../bsr_driv
 ## Alimentation
 
 - **VCC** = 5 V IHM arrivant par J101, protégé par une TVS SMF5.0A ; il alimente le TMC6300, les LED
-  et part vers l'écran 1,75" par J102.
+  de l'anneau (fil de J108) et part vers l'écran 1,75" par J102.
 - **3V3** : abaisseur TLV62569 repris de la carte 1,64" ; il alimente STM32, ESP32, dalle, MT6701,
   VEML7700, HX711 (numérique).
 - **VDDA** du STM32 : 3V3 filtré par une perle de ferrite.
@@ -670,6 +761,8 @@ liaisons inachevées ; ils disparaissent quand les liaisons sont finies.
 ### 3. Mécanique
 
 - Points ouverts de la V4 SolidWorks (voir § Intégration mécanique).
+- r20 : le STEP `doc/carte_facade.step` et le sous-ensemble SolidWorks `Carte_facade_octo_r19b` sont ceux d'avant la r20 (ils portent encore
+  les 8 LED D110 à D117) : à réexporter et réimporter. Le trajet des 3 fils (anneau → trou du capot → J108) n'est pas contrôlé en 3D.
 - r16 : plaque de fond reprise pour J101 GH 14, faisceau à 4 fils, capot inchangé (contrôlé dans SolidWorks, § « USB de
   données par la prise de façade »).
 
